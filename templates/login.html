@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailBlast — Connect Your Email</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+
+--bg: #f6f8fc;
+--surface: #ffffff;
+
+--border: #dadce0;
+
+--accent: #1a73e8;
+--accent2: #4285f4;
+
+--text: #202124;
+--muted: #5f6368;
+
+--success: #34a853;
+--error: #ea4335;
+
+--radius: 12px;
+
+}
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Animated background blobs */
+  .bg-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    pointer-events: none;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+  .blob1 { width: 500px; height: 500px; background: var(--accent); top: -100px; left: -100px; }
+  .blob2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; right: -100px; animation-delay: -4s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  /* Card */
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 52px 48px;
+    width: 100%;
+    max-width: 440px;
+    backdrop-filter: blur(20px);
+    animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Logo mark */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 36px;
+    line-height: 1.5;
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .input-group {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  input:focus {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.06);
+  }
+  input::placeholder { color: var(--muted); }
+
+  .eye-btn {
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: var(--muted); cursor: pointer;
+    font-size: 18px; padding: 4px;
+    transition: color 0.2s;
+  }
+  .eye-btn:hover { color: var(--text); }
+
+  /* Submit button */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-inner { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error / notice */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-bottom: 20px;
+    display: none;
+    line-height: 1.5;
+  }
+  .alert.error   { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.3); color: var(--error); }
+  .alert.success { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+
+  /* Hint box */
+  .hint {
+    margin-top: 24px;
+    padding: 14px 16px;
+    background: rgba(108,99,255,0.08);
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .hint a { color: var(--accent); text-decoration: none; }
+  .hint a:hover { text-decoration: underline; }
+  .hint strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">✉</div>
+    <span class="logo-text">MailBlast</span>
+  </div>
+
+  <h1>Connect your email</h1>
+  <p class="subtitle">Link your Gmail account to start sending bulk emails through your own address.</p>
+
+  <div class="alert error" id="alert-error"></div>
+
+  <label for="email">Gmail address</label>
+  <div class="input-group">
+    <input type="email" id="email" placeholder="you@gmail.com" autocomplete="email">
+  </div>
+
+  <label for="password">App password</label>
+  <div class="input-group">
+    <input type="password" id="password" placeholder="xxxx xxxx xxxx xxxx" autocomplete="current-password">
+    <button class="eye-btn" onclick="togglePassword()" type="button" title="Show/hide">👁</button>
+  </div>
+
+  <button class="btn" id="connect-btn" onclick="connectEmail()">
+    <span class="btn-inner">
+      <span class="spinner" id="spinner"></span>
+      <span id="btn-text">Connect & Continue →</span>
+    </span>
+  </button>
+
+  <div class="hint">
+    <strong>⚠ Use a Gmail App Password, not your regular password.</strong><br>
+    Go to <a href="https://myaccount.google.com/apppasswords" target="_blank">Google Account → Security → App Passwords</a>, generate one for "Mail", and paste the 16-character code above.
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const p = document.getElementById('password');
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+
+async function connectEmail() {
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const alert    = document.getElementById('alert-error');
+  const btn      = document.getElementById('connect-btn');
+  const spinner  = document.getElementById('spinner');
+  const btnText  = document.getElementById('btn-text');
+
+  alert.style.display = 'none';
+
+  if (!email || !password) {
+    showError('Please enter both your Gmail address and App Password.');
+    return;
+  }
+
+  // Loading state
+  btn.disabled  = true;
+  spinner.style.display = 'block';
+  btnText.textContent   = 'Connecting…';
+
+  const form = new FormData();
+  form.append('email', email);
+  form.append('password', password);
+
+  try {
+    const res  = await fetch('/connect', { method: 'POST', body: form });
+    const data = await res.json();
+
+    if (data.success) {
+      btnText.textContent = '✓ Connected! Redirecting…';
+      setTimeout(() => { window.location.href = '/compose'; }, 800);
+    } else {
+      showError(data.error || 'Connection failed.');
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent   = 'Connect & Continue →';
+    }
+  } catch (e) {
+    showError('Network error. Is Flask running?');
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent   = 'Connect & Continue →';
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('alert-error');
+  el.textContent    = msg;
+  el.style.display  = 'block';
+}
+
+// Allow Enter key to submit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') connectEmail();
+});
+</script>
+</body>
+</html>
