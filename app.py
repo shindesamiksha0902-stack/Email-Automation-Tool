@@ -3,6 +3,7 @@ import smtplib
 import ssl
 import csv
 import io
+import os
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
@@ -170,4 +171,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run()
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
